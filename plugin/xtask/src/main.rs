@@ -1,4 +1,4 @@
-//! The nih-plug xtask: `cargo xtask bundle wbs-sonic --release` makes the VST3 and CLAP bundles.
+//! The nih-plug xtask: `cargo xtask bundle wbs-sonic --release` makes the VST3 and CLAP (CLever Audio Plug-in) bundles.
 //!
 //! Why: nih-plug bundles plugins through this task.
 

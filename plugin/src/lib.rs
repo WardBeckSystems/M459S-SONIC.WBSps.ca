@@ -1,10 +1,10 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! SONIC, the Ward-Beck distortion, as a VST3 / CLAP plugin (DIST.WBSps.ca).
+//! SONIC, the Ward-Beck distortion, as a VST3 / CLAP (CLever Audio Plug-in) plugin (DIST.WBSps.ca).
 //!
 //! The user asked for it (user, 2026-12-09: "a distortion plugin that has one knob called Magic that just takes the
 //! signal and distorts it and mixes in the distortion").
 //!
-//! The DSP is `wbs_inserts::sonic` from Ward-Beck-Plugin-Core. The Audio Tap and the XTM run the same DSP. This crate
+//! The DSP (Digital Signal Processing) is `wbs_inserts::sonic` from Ward-Beck-Plugin-Core. The Audio Tap and the XTM (Ward-Beck XTM console) run the same DSP. This crate
 //! adds only the plugin wrapper (feature `vst`) and its panel (editor.rs).
 //!
 //! # Example
@@ -30,7 +30,7 @@ pub use plugin::*;
 
 /// The VST3 / CLAP plugin: parameters, telemetry and the nih-plug `Plugin`.
 ///
-/// Why: a DAW loads SONIC through this module. It is behind the feature `vst`, so that the DSP builds without nih-plug.
+/// Why: a DAW (Digital Audio Workstation) loads SONIC through this module. It is behind the feature `vst`, so that the DSP builds without nih-plug.
 #[cfg(feature = "vst")]
 mod plugin {
     use super::Sonic;
@@ -49,7 +49,7 @@ mod plugin {
     ///
     /// Why: the DAW saves and automates these. The ids (`ins`, `magic`) must not change, or saved sessions lose them.
     #[derive(Params)]
-    pub struct ParamsSonic {
+    pub struct SonicParameters {
         #[persist = "editor-state"]
         pub editor_state: Arc<wbs_panel::nih_plug_egui::EguiState>,
         #[id = "ins"]
@@ -58,15 +58,15 @@ mod plugin {
         pub magic: FloatParam,
     }
 
-    /// IN on, MAGIC 0 (no change), MAGIC smoothed over 20 ms. Why: a new plugin must not change the audio.
-    impl Default for ParamsSonic {
+    /// IN on, MAGIC 0 (no change), MAGIC smoothed over 20 milliseconds. Why: a new plugin must not change the audio.
+    impl Default for SonicParameters {
         fn default() -> Self {
-            ParamsSonic {
+            SonicParameters {
                 editor_state: crate::editor::default_state(),
                 insert: BoolParam::new("IN", true),
                 magic: FloatParam::new("MAGIC", 0.0, FloatRange::Linear { min: 0.0, max: 1.0 })
                     .with_smoother(SmoothingStyle::Linear(20.0))
-                    .with_value_to_string(Arc::new(|v| format!("{:.1}", v * 10.0))),
+                    .with_value_to_string(Arc::new(|value| format!("{:.1}", value * 10.0))),
             }
         }
     }
@@ -75,7 +75,7 @@ mod plugin {
     ///
     /// Why: nih-plug exports this type as the VST3 and CLAP plugin.
     pub struct Plugin {
-        params: Arc<ParamsSonic>,
+        params: Arc<SonicParameters>,
         dsp: Sonic,
         rate: u32,
         telemetry: Arc<Telemetry>,
@@ -84,7 +84,7 @@ mod plugin {
     /// A plugin at 48 kHz with the default parameters. Why: nih-plug makes the plugin with `Default`.
     impl Default for Plugin {
         fn default() -> Self {
-            Plugin { params: Arc::new(ParamsSonic::default()), dsp: Sonic::new(), rate: 48000, telemetry: Arc::new(Telemetry::default()) }
+            Plugin { params: Arc::new(SonicParameters::default()), dsp: Sonic::new(), rate: 48000, telemetry: Arc::new(Telemetry::default()) }
         }
     }
 
@@ -107,12 +107,12 @@ mod plugin {
         /// Gives the parameters. Why: nih-plug asks for them.
         fn params(&self) -> Arc<dyn Params> { self.params.clone() }
         /// Gives the panel window. Why: the host shows it.
-        fn editor(&mut self, _e: AsyncExecutor<Self>) -> Option<Box<dyn Editor>> {
+        fn editor(&mut self, _executor: AsyncExecutor<Self>) -> Option<Box<dyn Editor>> {
             crate::editor::create(self.params.clone(), self.telemetry.clone())
         }
         /// Keeps the sample rate. Why: the DSP needs the rate for its filters.
-        fn initialize(&mut self, _l: &AudioIOLayout, c: &BufferConfig, _x: &mut impl InitContext<Self>) -> bool {
-            self.rate = c.sample_rate as u32;
+        fn initialize(&mut self, _layout: &AudioIOLayout, buffer_configuration: &BufferConfig, _context: &mut impl InitContext<Self>) -> bool {
+            self.rate = buffer_configuration.sample_rate as u32;
             true
         }
         /// Makes a new DSP. Why: the host asks for a reset when the transport stops or jumps.
@@ -120,7 +120,7 @@ mod plugin {
         /// Sets IN and MAGIC, runs the DSP on the buffer, and sends the heat to the panel.
         ///
         /// Why: this is the audio path of the plugin.
-        fn process(&mut self, buffer: &mut Buffer, _a: &mut AuxiliaryBuffers, _c: &mut impl ProcessContext<Self>) -> ProcessStatus {
+        fn process(&mut self, buffer: &mut Buffer, _auxiliary: &mut AuxiliaryBuffers, _context: &mut impl ProcessContext<Self>) -> ProcessStatus {
             self.dsp.set_insert(self.params.insert.value());
             self.dsp.set_magic(self.params.magic.smoothed.next_step(buffer.samples() as u32));
             self.dsp.process(self.rate, buffer.as_slice());
