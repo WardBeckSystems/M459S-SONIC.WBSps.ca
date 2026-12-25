@@ -329,6 +329,37 @@ The DSP is Ward-Beck-Plugin-Core `inserts/src/sonic.rs`. The Tap, the plugins an
 To build the plugin, deploy it to `~/.vst3` and `~/.clap`, and load it in REAPER: `python3 tools/build_plugins.py
 SONIC` in WBSps.ca.
 
+## MIDI 2.0
+
+The MIDI (Musical Instrument Digital Interface) 2.0 profile is a draft. It is not registered with the MIDI Association.
+Read [midi/README.md](midi/README.md) and [midi/profile.json](midi/profile.json). The tool `tools/midi2_profiles.py`
+(WBSps.ca) writes them. Do not edit them by hand.
+
+The profile names the plugin `racks`, bucket CONTROL, profile `7D 00 00 13 01`. It lists the parameters of all inserts.
+The parameters of this module are `racks/sonic/*`. The MIDI module of the Tap does not send the insert racks to other
+Taps (`modules/MIDI.WBSps.ca/rust/src/buckets.rs`). Use the profile only as a draft list.
+
+## Install and deploy
+
+1. Install the Ward-Beck Audio Tap on your computer. On Linux, get the download from the
+   [Tap README](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap#-quick-start) and run `bash install.sh`.
+2. Open the XTM (Ward-Beck XTM console) at https://xtm.wbsps.ca.
+3. Open **EFFECTS → REVERB**.
+
+To build and install the plugin, run these commands in `plugin/`. The full plugin needs the X11 development libraries
+on Linux.
+
+```sh
+cargo xtask bundle wbs-sonic --release
+```
+
+Then copy `target/bundled/wbs-sonic.vst3` to your VST3 folder and `wbs-sonic.clap` to your CLAP folder. The table in
+[plugin/MANUAL.md](plugin/MANUAL.md) gives the folders.
+
+For a developer: the XTM builds the face. In the XTM folder, run `npm install`, then `npm run dev` for a local page or
+`npm run build` to write `dist/`. The maintainer deploys the site with `python3 deploy.py` from the XTM folder. This
+repo has no deploy step of its own.
+
 ## Licence
 
 Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
