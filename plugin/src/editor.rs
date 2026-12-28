@@ -11,7 +11,7 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use wbs_panel::egui::{self, Frame};
 use wbs_panel::nih_plug_egui::{create_egui_editor, EguiState};
-use wbs_panel::{ink, Button, Cap, Face, Led, Size};
+use wbs_panel::{ink, Button, Cap, Face, KnobGeometry, KnobStyle, Led, Size};
 
 /// The width of the panel in drawing units. Why: the same units as the other module plugins.
 const PANEL_WIDTH: f32 = 176.0;
@@ -50,7 +50,8 @@ fn draw(ui: &mut egui::Ui, face: &Face, setter: &ParamSetter, parameters: &Sonic
     };
     let (horizontal, vertical) = face.at(88.0, 170.0);
     let scale: Vec<(f32, &str)> = (0..=10).map(|mark| (mark as f32 / 10.0, ["0", "", "", "", "", "5", "", "", "", "", "10"][mark])).collect();
-    face.knob(ui, setter, &parameters.magic, horizontal, vertical, Size::Large, Cap::Red, &scale, 11);
+    let geometry = KnobGeometry { along: horizontal, across: vertical, size: Size::Large };
+    face.knob(ui, setter, &parameters.magic, geometry, KnobStyle { cap: Cap::Red, scale: &scale, ticks: 11 });
     text(ui, 88.0, 250.0, "MAGIC", 12.0);
     let heat = f32::from_bits(telemetry.heat.load(Ordering::Relaxed));
     let (horizontal, vertical) = face.at(88.0, 330.0);
