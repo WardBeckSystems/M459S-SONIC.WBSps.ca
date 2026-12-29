@@ -1,5 +1,5 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The front panel of the SONIC plugin, as its XTM (Ward-Beck XTM console) face draws it (DIST.WBSps.ca/web/SONIC.ts): the large red MAGIC
+//! The front panel of the SONIC plugin, as its XTM (Ward-Beck XTM console) face draws it (SUB MODULE - DIST.WBSps.ca/web/SONIC.ts): the large red MAGIC
 //! knob, the amber HEAT lamp and the red IN key at the bottom. The panel is 176 units across × 620 units down, as on
 //! the other module plugins.
 //!
