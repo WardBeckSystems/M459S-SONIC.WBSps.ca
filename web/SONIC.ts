@@ -24,18 +24,18 @@ const PANEL_WIDTH = 55.49, CENTRE = PANEL_WIDTH / 2;
 
 /** The SONIC panel: its name, MAGIC, the HEAT lamp, tape and IN. */
 const PANEL: Panel = {
-  w: PANEL_WIDTH, top: 196, bottom: 20,
+  width: PANEL_WIDTH, top: 196, bottom: 20,
   items: [
-    { kind: 'text', at: [CENTRE, 184], s: 'SONIC', size: 5 },
-    { kind: 'knob', key: 'magic', label: 'MAGIC', at: [CENTRE, 150], d: 30, barrel: true, cap: 'red', min: 0, max: 1, step: 0.01, ticks: 11,
+    { kind: 'text', at: [CENTRE, 184], text: 'SONIC', size: 5 },
+    { kind: 'knob', key: 'magic', label: 'MAGIC', at: [CENTRE, 150], diameter: 30, barrel: true, cap: 'red', minimum: 0, maximum: 1, step: 0.01, ticks: 11,
       fmt: (value) => `${Math.round(value * 100)} %`, scale: [[0, '0'], [0.5, '5'], [1, '10']] },
-    { kind: 'text', at: [CENTRE, 122], s: 'MAGIC', size: 3 },
+    { kind: 'text', at: [CENTRE, 122], text: 'MAGIC', size: 3 },
     { kind: 'led', label: 'HEAT (the distortion mixed in)', at: [CENTRE, 90], colour: 'amber', meter: 'on', when: ['insert'], size: 6 },
     // A piece of masking tape. IN is next to its key, a little lower (user, 2026-12-10).
-    { kind: 'html', key: 'tape', at: [CENTRE, 64], w: 44 },
-    { kind: 'push', key: 'insert', label: 'IN', at: [CENTRE, 42], d: 9, colour: 'red' },
+    { kind: 'html', key: 'tape', at: [CENTRE, 64], width: 44 },
+    { kind: 'push', key: 'insert', label: 'IN', at: [CENTRE, 42], diameter: 9, colour: 'red' },
     // IN reads from its key to the lamp on the right (user, 2026-12-23)
-    { kind: 'text', at: [CENTRE + 7.4, 42], s: 'IN', size: 2.4 },
+    { kind: 'text', at: [CENTRE + 7.4, 42], text: 'IN', size: 2.4 },
     { kind: 'led', label: 'IN', at: [CENTRE + 13.5, 42], colour: 'red', when: ['insert'] },
   ],
 };
