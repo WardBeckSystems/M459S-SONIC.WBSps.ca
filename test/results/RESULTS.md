@@ -6,10 +6,10 @@ Written by a real run of the tests (tools/proofs.mjs, format 1). Do not edit. A 
 
 | Check | Result | Date (UTC) | Fingerprint | XTM commit | Note |
 |---|---|---|---|---|---|
-| api | SKIPPED | 2026-12-31T02:03:10Z | 06afa3b5fae0 | d7855b03d3 | --no-api |
-| checks | SKIPPED | 2026-12-31T02:03:10Z | 06afa3b5fae0 | d7855b03d3 | none listed |
-| golden | PASS | 2026-12-31T02:03:10Z | 06afa3b5fae0 | d7855b03d3 | 1 view(s) as stored |
-| links | PASS | 2026-12-31T02:03:10Z | 06afa3b5fae0 | d7855b03d3 | 5 pages (built-in check: relative paths; no anchors, no outside hosts) |
-| rust | SKIPPED | 2026-12-31T02:03:10Z | 06afa3b5fae0 | d7855b03d3 | no rust/ |
+| api | SKIPPED | 2026-12-31T18:18:05Z | 0b7bfd046bf8 | b9ffeea900 | --no-api |
+| checks | SKIPPED | 2026-12-31T18:18:05Z | 0b7bfd046bf8 | b9ffeea900 | none listed |
+| golden | PASS | 2026-12-31T18:18:05Z | 0b7bfd046bf8 | b9ffeea900 | 1 view(s) as stored |
+| links | PASS | 2026-12-31T18:18:04Z | 0b7bfd046bf8 | b9ffeea900 | 5 pages (built-in check: relative paths; no anchors, no outside hosts) |
+| rust | SKIPPED | 2026-12-31T18:18:05Z | 0b7bfd046bf8 | b9ffeea900 | no rust/ |
 
 Tool versions of the last run: {"node":"24.11","chrome":"159","vite":"8.3.8"}
