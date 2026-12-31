@@ -30,13 +30,20 @@ pub fn default_state() -> Arc<EguiState> {
 /// Why: the host asks the plugin for its editor (`Plugin::editor`).
 pub fn create(params: Arc<SonicParameters>, telemetry: Arc<Telemetry>) -> Option<Box<dyn Editor>> {
     create_egui_editor(params.editor_state.clone(), (), |_, _| {}, move |context, setter, _| {
-        egui::CentralPanel::default().frame(Frame::NONE.fill(ink::RACK)).show(context, |ui| {
-            let face = Face::fit_size(ui.max_rect().shrink(8.0), PANEL_WIDTH, PANEL_LENGTH);
-            face.panel(ui.painter(), "SONIC");
-            draw(ui, &face, setter, &params, &telemetry);
-        });
+        show(context, setter, &params, &telemetry);
         context.request_repaint_after(std::time::Duration::from_millis(33));
     })
+}
+
+/// Shows one frame of the window: the rack background, the module plate and its controls.
+///
+/// Why: the tests run the same frame with no window.
+fn show(context: &egui::Context, setter: &ParamSetter, parameters: &SonicParameters, telemetry: &Telemetry) {
+    egui::CentralPanel::default().frame(Frame::NONE.fill(ink::RACK)).show(context, |ui| {
+        let face = Face::fit_size(ui.max_rect().shrink(8.0), PANEL_WIDTH, PANEL_LENGTH);
+        face.panel(ui.painter(), "SONIC");
+        draw(ui, &face, setter, parameters, telemetry);
+    });
 }
 
 /// Draws the MAGIC knob, the HEAT lamp, the IN key and the legends.
@@ -61,4 +68,135 @@ fn draw(ui: &mut egui::Ui, face: &Face, setter: &ParamSetter, parameters: &Sonic
     face.push(ui, setter, &parameters.insert, horizontal, vertical, Size::Large, Button::Red);
     text(ui, 88.0, 535.0, "IN", 9.0);
     text(ui, 88.0, 572.0, "DISTORTION", 8.0);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use nih_plug::wrapper::state::PluginState;
+    use std::sync::Mutex;
+    use wbs_panel::egui::{pos2, vec2, Event, Modifiers, PointerButton, Pos2, RawInput, Rect, Shape};
+
+    /// The centre of the MAGIC knob and of the IN key in a 236 × 806 window (1.25 pixels a drawing unit, from 8, 15.5).
+    const MAGIC: Pos2 = pos2(118.0, 228.0);
+    const IN_KEY: Pos2 = pos2(118.0, 640.5);
+
+    /// A host that keeps what the panel asks of it: the id of the parameter and, for a change, its normalised value.
+    struct Host {
+        parameters: Arc<SonicParameters>,
+        asked: Mutex<Vec<(&'static str, String, Option<f32>)>>,
+    }
+
+    impl Host {
+        fn keep(&self, what: &'static str, parameter: ParamPtr, value: Option<f32>) {
+            let identifier = self.parameters.param_map().into_iter().find(|(_, known, _)| *known == parameter).expect("a SONIC parameter").0;
+            self.asked.lock().unwrap().push((what, identifier, value));
+        }
+    }
+
+    impl GuiContext for Host {
+        fn plugin_api(&self) -> PluginApi {
+            PluginApi::Standalone
+        }
+        fn request_resize(&self) -> bool {
+            false
+        }
+        unsafe fn raw_begin_set_parameter(&self, parameter: ParamPtr) {
+            self.keep("begin", parameter, None);
+        }
+        unsafe fn raw_set_parameter_normalized(&self, parameter: ParamPtr, normalized: f32) {
+            self.keep("set", parameter, Some(normalized));
+        }
+        unsafe fn raw_end_set_parameter(&self, parameter: ParamPtr) {
+            self.keep("end", parameter, None);
+        }
+        fn get_state(&self) -> PluginState {
+            unreachable!("the panel keeps no state")
+        }
+        fn set_state(&self, _state: PluginState) {
+            unreachable!("the panel keeps no state")
+        }
+    }
+
+    /// The panel in a window of the start size, with no screen: one call of `frame` for each frame.
+    struct Window {
+        context: egui::Context,
+        host: Host,
+        telemetry: Telemetry,
+        time: f64,
+    }
+
+    impl Window {
+        fn open() -> Window {
+            let parameters = Arc::new(SonicParameters::default());
+            let mut window = Window {
+                context: egui::Context::default(),
+                host: Host { parameters, asked: Mutex::default() },
+                telemetry: Telemetry::default(),
+                time: 0.0,
+            };
+            window.frame(Vec::new());
+            window
+        }
+
+        /// Runs one frame with these events and gives what it drew.
+        fn frame(&mut self, events: Vec<Event>) -> Vec<Shape> {
+            self.time += 0.05;
+            let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(236.0, 806.0))), time: Some(self.time), events, ..RawInput::default() };
+            let setter = ParamSetter::new(&self.host);
+            let output = self.context.run(input, |context| show(context, &setter, &self.host.parameters, &self.telemetry));
+            output.shapes.into_iter().map(|clipped| clipped.shape).collect()
+        }
+
+        fn button(&mut self, at: Pos2, pressed: bool) {
+            self.frame(vec![Event::PointerMoved(at), Event::PointerButton { pos: at, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE }]);
+        }
+
+        fn asked(&self) -> Vec<(&'static str, String, Option<f32>)> {
+            std::mem::take(&mut *self.host.asked.lock().unwrap())
+        }
+    }
+
+    fn step(what: &'static str, identifier: &str, value: Option<f32>) -> (&'static str, String, Option<f32>) {
+        (what, identifier.to_string(), value)
+    }
+
+    /// Dragging the knob up 50 pixels turns MAGIC up by 0.2 of its travel, inside one host gesture.
+    #[test]
+    fn dragging_the_knob_turns_magic_up() {
+        let mut window = Window::open();
+        window.button(MAGIC, true);
+        window.frame(vec![Event::PointerMoved(MAGIC - vec2(0.0, 50.0))]);
+        window.button(MAGIC - vec2(0.0, 50.0), false);
+        let asked = window.asked();
+        assert_eq!(asked.first(), Some(&step("begin", "magic", None)), "{asked:?}");
+        assert_eq!(asked.last(), Some(&step("end", "magic", None)), "{asked:?}");
+        let turned = asked.iter().filter_map(|(_, _, value)| *value).fold(0.0, f32::max);
+        assert!((turned - 0.2).abs() < 0.001, "{asked:?}");
+        assert!(asked.iter().all(|(_, identifier, _)| identifier == "magic"), "{asked:?}");
+    }
+
+    /// A click on the IN key, which starts in, takes it out.
+    #[test]
+    fn clicking_in_takes_it_out() {
+        let mut window = Window::open();
+        window.button(IN_KEY, true);
+        window.button(IN_KEY, false);
+        assert_eq!(window.asked(), [step("begin", "ins", None), step("set", "ins", Some(0.0)), step("end", "ins", None)]);
+    }
+
+    /// The panel names its controls, and the HEAT lamp glows only with heat.
+    #[test]
+    fn labels_and_heat_lamp() {
+        let mut window = Window::open();
+        window.telemetry.heat.store((-120.0f32).to_bits(), Ordering::Relaxed);
+        let cold = window.frame(Vec::new());
+        let words: Vec<&str> = cold.iter().filter_map(|shape| if let Shape::Text(text) = shape { Some(text.galley.text()) } else { None }).collect();
+        for label in ["SONIC", "MAGIC", "HEAT", "IN", "DISTORTION"] {
+            assert!(words.contains(&label), "{label} in {words:?}");
+        }
+        window.telemetry.heat.store(0.0f32.to_bits(), Ordering::Relaxed);
+        let hot = window.frame(Vec::new());
+        assert!(hot.len() > cold.len(), "the glow of the lamp: {} shapes cold, {} hot", cold.len(), hot.len());
+    }
 }
