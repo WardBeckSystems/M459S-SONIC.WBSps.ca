@@ -29,6 +29,9 @@ the scratch folder.
 The plugin: `cargo check --offline --no-default-features` in `plugin/` checks the DSP part. The full plugin
 (feature `vst`) needs the X11 development libraries (`x11-xcb`).
 
+The front panel: `cargo test` in `plugin/` (needs the same libraries, no window). It drags the MAGIC knob, clicks IN,
+and checks the labels and the HEAT lamp.
+
 ## Test by hand
 
 Start the Audio Tap (`http://localhost:8467`) and open the XTM.
