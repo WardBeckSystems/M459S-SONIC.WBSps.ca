@@ -10,7 +10,7 @@
 //! # Example
 //!
 //! ```
-//! use wbs_inserts::{sonic::Sonic, Dsp};
+//! use wbs_inserts::{sonic::Sonic, InsertProcessor};
 //!
 //! let mut sonic = Sonic::new();
 //! sonic.set_magic(0.5); // MAGIC 5 on the face
@@ -20,7 +20,7 @@
 //! assert!(Sonic::heat_lit(true, sonic.heat())); // the HEAT lamp
 //! ```
 
-/// The DSP: `new`, `set_magic` (0 … 1), `set_insert`, `heat` (dBFS) and `heat_lit`; `process` is in `wbs_inserts::Dsp`.
+/// The DSP: `new`, `set_magic` (0 … 1), `set_insert`, `heat` (dBFS) and `heat_lit`; `process` is in `wbs_inserts::InsertProcessor`.
 pub use wbs_inserts::sonic::Sonic;
 
 #[cfg(feature = "vst")]
@@ -37,7 +37,7 @@ mod plugin {
     use nih_plug::prelude::*;
     use std::sync::atomic::{AtomicU32, Ordering};
     use std::sync::Arc;
-    use wbs_inserts::Dsp;
+    use wbs_inserts::InsertProcessor;
 
     /// The heat (dBFS of the distortion mixed in), as f32 bits.
     ///
