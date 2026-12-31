@@ -15,14 +15,30 @@ Draft, under the development manufacturer identifier 7D. Written by `midi2_profi
 
 ## racks (bucket CONTROL, 19)
 
-Profile `7D 00 00 13 01`. Resources: ResourceList, DeviceInfo, X-State, X-ParameterList, X-Blocks.
+Profile `7D 00 00 13 01`. Resources: ResourceList, DeviceInfo, X-State, X-ParameterList.
 
 The order is that of every control protocol of the Tap: the inputs, then the named parameters, then bare numbered controls.
 
 ### Inputs (source connected, signal state, level)
 
-The Tap knows no input of this device.
+| Parameter | Kind |
+|---|---|
+| `inputs/racks/sonic-read-N/source` | text |
+| `inputs/racks/sonic-read-N/state` | enum |
+| `inputs/racks/sonic-read-N/level_db` | number |
 
 ### Parameters
 
-The device publishes no named parameter.
+| Parameter | Kind |
+|---|---|
+| `racks/sonic/insert` | bool |
+| `racks/sonic/magic` | number |
+| `racks/sonic/on` | bool |
+| `racks/sonic/out_db` | number |
+| `racks/sonic/out_drive` | number |
+| `racks/sonic/pre_drive` | number |
+| `racks/sonic/pre_gain_db` | number |
+
+An input reads `null` when nothing is connected, `connected` when the Tap does not measure it, `silent` or `active` when it does. A level is given only while the state is `active`.
+
+A further copy of a rack module is `racks/<module>-<number>/...`, with the same parameters.

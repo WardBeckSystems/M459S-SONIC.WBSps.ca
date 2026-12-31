@@ -31,10 +31,90 @@
         "ResourceList",
         "DeviceInfo",
         "X-State",
-        "X-ParameterList",
-        "X-Blocks"
+        "X-ParameterList"
       ],
-      "parameters": []
+      "parameters": [
+        {
+          "path": "inputs/racks/sonic-read-N/source",
+          "group": "input",
+          "kind": "text"
+        },
+        {
+          "path": "inputs/racks/sonic-read-N/state",
+          "group": "input",
+          "kind": "enum",
+          "options": [
+            "null",
+            "connected",
+            "silent",
+            "active"
+          ]
+        },
+        {
+          "path": "inputs/racks/sonic-read-N/level_db",
+          "group": "input",
+          "kind": "number",
+          "min": -120.0,
+          "max": 24.0,
+          "step": 1.0,
+          "unit": "dB"
+        },
+        {
+          "path": "racks/sonic/insert",
+          "group": "parameter",
+          "kind": "bool"
+        },
+        {
+          "path": "racks/sonic/magic",
+          "group": "parameter",
+          "kind": "number",
+          "min": 0.0,
+          "max": 1.0,
+          "step": 0.01,
+          "unit": ""
+        },
+        {
+          "path": "racks/sonic/on",
+          "group": "parameter",
+          "kind": "bool"
+        },
+        {
+          "path": "racks/sonic/out_db",
+          "group": "parameter",
+          "kind": "number",
+          "min": -20.0,
+          "max": 20.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "racks/sonic/out_drive",
+          "group": "parameter",
+          "kind": "number",
+          "min": 0.0,
+          "max": 100.0,
+          "step": 1.0,
+          "unit": "%"
+        },
+        {
+          "path": "racks/sonic/pre_drive",
+          "group": "parameter",
+          "kind": "number",
+          "min": 0.0,
+          "max": 100.0,
+          "step": 1.0,
+          "unit": "%"
+        },
+        {
+          "path": "racks/sonic/pre_gain_db",
+          "group": "parameter",
+          "kind": "number",
+          "min": -20.0,
+          "max": 40.0,
+          "step": 0.5,
+          "unit": "dB"
+        }
+      ]
     }
   ]
 }
