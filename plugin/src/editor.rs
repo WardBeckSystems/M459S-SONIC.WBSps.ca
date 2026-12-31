@@ -75,7 +75,7 @@ mod tests {
     use super::*;
     use nih_plug::wrapper::state::PluginState;
     use std::sync::Mutex;
-    use wbs_panel::egui::{pos2, vec2, Event, Modifiers, PointerButton, Pos2, RawInput, Rect, Shape};
+    use wbs_panel::egui::{pos2, vec2, Event, Modifiers, MouseWheelUnit, PointerButton, Pos2, RawInput, Rect, Shape};
 
     /// The centre of the MAGIC knob and of the IN key in a 236 × 806 window (1.25 pixels a drawing unit, from 8, 15.5).
     const MAGIC: Pos2 = pos2(118.0, 228.0);
@@ -174,6 +174,22 @@ mod tests {
         let turned = asked.iter().filter_map(|(_, _, value)| *value).fold(0.0, f32::max);
         assert!((turned - 0.2).abs() < 0.001, "{asked:?}");
         assert!(asked.iter().all(|(_, identifier, _)| identifier == "magic"), "{asked:?}");
+    }
+
+    /// One notch of the wheel over the knob turns MAGIC up a hundredth of its travel, and a double click puts it back
+    /// where a new SONIC has it.
+    #[test]
+    fn wheel_nudges_magic_and_double_click_restores_it() {
+        let mut window = Window::open();
+        window.frame(vec![Event::PointerMoved(MAGIC)]);
+        window.frame(vec![Event::MouseWheel { unit: MouseWheelUnit::Point, delta: vec2(0.0, 10.0), modifiers: Modifiers::NONE }]);
+        assert_eq!(window.asked(), [step("begin", "magic", None), step("set", "magic", Some(0.01)), step("end", "magic", None)]);
+        window.button(MAGIC, true);
+        window.button(MAGIC, false);
+        assert_eq!(window.asked(), [], "one click turns nothing");
+        window.button(MAGIC, true);
+        window.button(MAGIC, false);
+        assert_eq!(window.asked(), [step("begin", "magic", None), step("set", "magic", Some(0.0)), step("end", "magic", None)]);
     }
 
     /// A click on the IN key, which starts in, takes it out.

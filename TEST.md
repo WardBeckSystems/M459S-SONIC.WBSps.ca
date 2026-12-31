@@ -29,8 +29,9 @@ the scratch folder.
 The plugin: `cargo check --offline --no-default-features` in `plugin/` checks the DSP part. The full plugin
 (feature `vst`) needs the X11 development libraries (`x11-xcb`).
 
-The front panel: `cargo test` in `plugin/` (needs the same libraries, no window). It drags the MAGIC knob, clicks IN,
-and checks the labels and the HEAT lamp.
+The front panel: `cargo test` in `plugin/` (needs the same libraries, no window). It drags the MAGIC knob, turns it with the
+wheel, puts it back with a double click, clicks IN, and checks the labels and the HEAT lamp. Without the libraries, use
+the shims of Plugin-Core (`build-shims/linux`, see its README).
 
 ## Test by hand
 
