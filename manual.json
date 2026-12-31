@@ -1,0 +1,84 @@
+{
+  "modules": [
+    {
+      "model": "M459S",
+      "name": "SONIC Distortion",
+      "purpose": "The M459S adds distortion to a sound with one knob. Use it for a radio voice, a stinger or a guitar.",
+      "works": "The Audio Tap runs the M459S as an insert on one flow of 1 to 64 channels. The result goes into a new flow, named after the source with .Distorted at the end; the source flow does not change. The clean sound always passes. MAGIC drives a copy of it into distortion and mixes that copy in. A low pass at 7 kHz keeps the distortion from sounding sharp.",
+      "controls": [
+        {
+          "name": "RECEIVER",
+          "does": "Selects the flow that the module takes. The drawer also shows the name of the output flow, which ends in .Distorted, and the level bars. The IN bars are above and the OUT bars are below, one bar for each channel.",
+          "where": "In the drawer under the bottom screw"
+        },
+        {
+          "name": "MAGIC",
+          "does": "Sets how strong the distortion is and how much of it you hear, from 0 to 100 %. The scale shows 0 to 10. It starts at 0, which changes nothing.",
+          "match": [
+            "magic"
+          ]
+        },
+        {
+          "name": "HEAT",
+          "does": "The amber lamp lights while the module mixes distortion in.",
+          "match": [
+            "[data-ir-lamp=\"on\"]"
+          ]
+        },
+        {
+          "name": "Masking tape",
+          "does": "A strip to write on. Click it to write, to colour it or to draw on it.",
+          "match": [
+            ".mtape"
+          ]
+        },
+        {
+          "name": "IN",
+          "does": "The red key puts the module in or out. It starts in. The lamp at its right lights while it is in. When it is out, the sound goes straight through.",
+          "match": [
+            "insert"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "make a voice sound like a cheap radio",
+          "steps": [
+            "Push the bottom screw, pick the source at RECEIVER, then push the screw again.",
+            "Push IN until its lamp lights.",
+            "Turn MAGIC up from 0 while the voice plays.",
+            "Look that HEAT lights.",
+            "At an M470W, pick the .Distorted flow at HEADPHONE and push LISTEN."
+          ],
+          "result": "The voice is rough, and HEAT lights with each word."
+        },
+        {
+          "title": "compare the effect with the clean sound",
+          "steps": [
+            "Push IN out and listen.",
+            "Push IN again and listen.",
+            "Turn MAGIC down when the effect is too strong."
+          ],
+          "result": "You hear what the distortion adds."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The sound does not change and HEAT is dark.",
+          "cause": "MAGIC is at 0. The module starts so.",
+          "remedy": "Turn MAGIC up."
+        },
+        {
+          "sign": "HEAT goes out on quiet sound.",
+          "cause": "The distortion is too low to light the lamp.",
+          "remedy": "Turn MAGIC up, or give the source more level."
+        },
+        {
+          "sign": "The face is dark and nothing moves.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        }
+      ]
+    }
+  ]
+}

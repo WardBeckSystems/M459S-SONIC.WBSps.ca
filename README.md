@@ -23,6 +23,58 @@ The number on the face is M459S. The insert id, its flows and its settings keep 
 
 Manual of the plugin: [plugin/MANUAL.md](plugin/MANUAL.md) (the panel, each control, the signal flow).
 
+## Manual
+
+<!-- made:manual -->
+The same manual is in the console: put the pointer on the module and press **?**.
+
+### M459S SONIC Distortion
+
+#### What it is for
+
+The M459S adds distortion to a sound with one knob. Use it for a radio voice, a stinger or a guitar.
+
+#### How it works
+
+The Audio Tap runs the M459S as an insert on one flow of 1 to 64 channels. The result goes into a new flow, named after the source with .Distorted at the end; the source flow does not change. The clean sound always passes. MAGIC drives a copy of it into distortion and mixes that copy in. A low pass at 7 kHz keeps the distortion from sounding sharp.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **RECEIVER** | In the drawer under the bottom screw. Selects the flow that the module takes. The drawer also shows the name of the output flow, which ends in .Distorted, and the level bars. The IN bars are above and the OUT bars are below, one bar for each channel. |
+| 2 | **MAGIC** | Sets how strong the distortion is and how much of it you hear, from 0 to 100 %. The scale shows 0 to 10. It starts at 0, which changes nothing. |
+| 3 | **HEAT** | The amber lamp lights while the module mixes distortion in. |
+| 4 | **Masking tape** | A strip to write on. Click it to write, to colour it or to draw on it. |
+| 5 | **IN** | The red key puts the module in or out. It starts in. The lamp at its right lights while it is in. When it is out, the sound goes straight through. |
+
+#### How to make a voice sound like a cheap radio
+
+1. Push the bottom screw, pick the source at RECEIVER, then push the screw again.
+2. Push IN until its lamp lights.
+3. Turn MAGIC up from 0 while the voice plays.
+4. Look that HEAT lights.
+5. At an M470W, pick the .Distorted flow at HEADPHONE and push LISTEN.
+
+**Result:** The voice is rough, and HEAT lights with each word.
+
+#### How to compare the effect with the clean sound
+
+1. Push IN out and listen.
+2. Push IN again and listen.
+3. Turn MAGIC down when the effect is too strong.
+
+**Result:** You hear what the distortion adds.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The sound does not change and HEAT is dark. | MAGIC is at 0. The module starts so. | Turn MAGIC up. |
+| HEAT goes out on quiet sound. | The distortion is too low to light the lamp. | Turn MAGIC up, or give the source more level. |
+| The face is dark and nothing moves. | The Audio Tap does not run on this computer. | Start the Ward-Beck Audio Tap. |
+<!-- /made:manual -->
+
 ## Front
 
 <!-- made:front -->
