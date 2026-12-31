@@ -100,12 +100,7 @@ Hold the model number M459S for 0.6 s: the board opens.
 <!-- made:use -->
 Open the XTM at [#reverb](https://xtm.wbsps.ca/#reverb). The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) must run on the same computer.
 
-1. PUSH the bottom screw.
-2. PICK the source at RECEIVER.
-3. PUSH the screw again to close it.
-4. PUSH IN until it lights.
-5. TURN MAGIC up from 0.
-6. WATCH the amber lamp light: the sound changes.
+The steps of each job are in the [Manual](#manual).
 <!-- /made:use -->
 
 ## Controls
